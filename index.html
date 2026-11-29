@@ -324,16 +324,25 @@
       const count = c.trips.length;
       const remaining = 6 - count;
 
+      const thanksHeader = `Gracias por su preferencia con *Uber Macías*.\n\nAgradecemos mucho su confianza; si desea compartirnos algún comentario o sugerencia sobre su traslado, lo leemos con gusto. ¡Que tenga excelente día y seguimos a la orden!`;
+
       if (count >= 6) {
-        return `¡Muchas gracias por viajar con *Uber Macías*! 🎉\n\n¡FELICIDADES! Ya acumulaste *6 de 6 servicios* en los últimos 3 meses y desbloqueaste tu *7.º beneficio*:\n\n🎁 *Opción 1:* 1 viaje o mandado local *GRATIS* en Villa Juárez.\n🎁 *Opción 2:* *20% de descuento* en 1 viaje a Culiacán, Costa Rica o Navolato.\n\n⏰ *Válido de 6:00 AM a 6:00 PM* (vigencia de 30 días para canjear). ¡Avísame cuando gustes usarlo!`;
+        return `${thanksHeader}\n\n🎉 *¡FELICIDADES! Ya acumulaste 6 de 6 servicios* en los últimos 3 meses y desbloqueaste tu *7.º beneficio*:\n\n🎁 *Opción 1:* 1 viaje o mandado local *GRATIS* en Villa Juárez.\n🎁 *Opción 2:* *20% de descuento* en 1 viaje a Culiacán, Costa Rica o Navolato.\n\n⏰ *Válido de 6:00 AM a 6:00 PM* (vigencia de 30 días para canjear). ¡Avísame cuando gustes usarlo!`;
       }
 
-      return `¡Muchas gracias por tu preferencia con *Uber Macías*! 🚖\n\nLlevas *${count} de 6 servicios* acumulados en tus últimos 3 meses (te faltan solo *${remaining}*).\n\nRecuerda que al juntar 6 viajes o mandados directos con un servidor, el *7.º servicio* puedes elegirlo entre:\n✅ *Viaje o mandado local GRATIS* en Villa Juárez.\n✅ *20% de descuento* en viaje a Culiacán, Costa Rica o Navolato.\n*(Aplican términos y condiciones, horario de 6:00 AM a 6:00 PM)*.\n\n¡Seguimos a tus órdenes!`;
+      return `${thanksHeader}\n\n🚖 *Programa Cliente Frecuente:* Llevas *${count} de 6 servicios* acumulados en tus últimos 3 meses (te faltan solo *${remaining}*).\n\nRecuerda que al juntar 6 viajes o mandados directos con un servidor, en tu *7.º servicio* eliges:\n✅ *Viaje o mandado local GRATIS* en Villa Juárez.\n✅ *20% de descuento* en viaje a Culiacán, Costa Rica o Navolato.\n*(Aplican términos y condiciones, horario de 6:00 AM a 6:00 PM)*.`;
     }
 
     function sendWhatsApp(phone) {
       const text = encodeURIComponent(buildWhatsAppMessage(phone));
-      window.open(`https://wa.me/52${phone}?text=${text}`, '_blank');
+      const isAndroid = /Android/i.test(navigator.userAgent);
+
+      if (isAndroid) {
+        // Abre directamente WhatsApp Business (com.whatsapp.w4b)
+        window.location.href = `intent://send?phone=52${phone}&text=${text}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end`;
+      } else {
+        window.open(`https://wa.me/52${phone}?text=${text}`, '_blank');
+      }
     }
 
     async function redeemPrize(phone) {
