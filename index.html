@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uber Macías — Control Cliente Frecuente (6+1)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #273549;
+      --accent: #0ea5e9;
+      --green: #22c55e;
+      --gold: #f59e0b;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      max-width: 540px;
+      margin-inline: auto;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 12px;
+    }
+    header h1 {
+      font-size: 1.2rem;
+      margin: 0;
+      color: var(--accent);
+    }
+    header small { color: var(--muted); display: block; font-size: 0.78rem; }
+    .btn-icon {
+      background: var(--card);
+      border: 1px solid #334155;
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 1px solid #334155;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+    .row { display: flex; gap: 10px; }
+    .row > * { flex: 1; }
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-primary { background: var(--accent); color: #082f49; }
+    .btn-whatsapp { background: var(--green); color: #052e16; margin-top: 8px; }
+    .btn-redeem { background: var(--gold); color: #451a03; margin-top: 8px; }
+    .btn-sm {
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+      width: auto;
+    }
+    .btn-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid var(--danger); }
+    .client-item {
+      background: var(--card-light);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border-left: 4px solid var(--accent);
+    }
+    .client-item.ready { border-left-color: var(--gold); }
+    .client-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: rgba(14, 165, 233, 0.2);
+      color: #7dd3fc;
+    }
+    .badge.gold {
+      background: rgba(245, 158, 11, 0.25);
+      color: #fcd34d;
+    }
+    .dots {
+      display: flex;
+      gap: 6px;
+      margin: 10px 0;
+    }
+    .dot {
+      flex: 1;
+      height: 10px;
+      border-radius: 999px;
+      background: #475569;
+    }
+    .dot.active { background: var(--accent); }
+    .dot.prize { background: var(--gold); }
+    .history {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .hidden { display: none; }
+    .status-bar {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>Uber Macías — Lealtad 6+1</h1>
+      <small>Ventana móvil de 90 días • Canje 6:00 AM - 6:00 PM</small>
+    </div>
+    <button class="btn-icon" onclick="toggleConfig()">⚙️ Firebase</button>
+  </header>
+
+  <div id="configPanel" class="card hidden">
+    <label>URL de Firebase Realtime Database (Opcional, para respaldo en la nube)</label>
+    <input type="url" id="firebaseUrl" placeholder="https://tu-proyecto-default-rtdb.firebaseio.com" />
+    <button class="btn btn-primary" onclick="saveConfig()">Guardar Conexión</button>
+  </div>
+
+  <div id="syncStatus" class="status-bar">Modo almacenamiento local activo</div>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <label>WhatsApp del Cliente (10 dígitos)</label>
+        <input type="tel" id="phoneInput" placeholder="Ej. 6671234567" maxlength="15" oninput="autoFillName()" />
+      </div>
+      <div>
+        <label>Nombre / Referencia</label>
+        <input type="text" id="nameInput" placeholder="Ej. Sra. Ana / Hospital" />
+      </div>
+    </div>
+    <label>Tipo de servicio directo realizado por mí</label>
+    <select id="serviceType">
+      <option value="Viaje Local (Villa Juárez)">Viaje Local (Villa Juárez)</option>
+      <option value="Mandado Local">Mandado Local</option>
+      <option value="Viaje Foráneo">Viaje Foráneo</option>
+    </select>
+    <button class="btn btn-primary" onclick="registerService()">➕ Registrar Servicio (+1)</button>
+  </div>
+
+  <div class="card">
+    <label>Buscar cliente registrado</label>
+    <input type="text" id="searchInput" placeholder="Buscar por teléfono o nombre..." oninput="renderClients()" />
+    <div id="clientList"></div>
+  </div>
+
+  <script>
+    const NINETY_DAYS_MS = 90 * 24 * 60 * 60 * 1000;
+    let clients = {};
+    let firebaseBaseUrl = localStorage.getItem('um_firebase_url') || '';
+
+    document.getElementById('firebaseUrl').value = firebaseBaseUrl;
+
+    function toggleConfig() {
+      document.getElementById('configPanel').classList.toggle('hidden');
+    }
+
+    async function saveConfig() {
+      let url = document.getElementById('firebaseUrl').value.trim().replace(/\/$/, '');
+      firebaseBaseUrl = url;
+      localStorage.setItem('um_firebase_url', url);
+      toggleConfig();
+      await loadData();
+    }
+
+    function cleanPhone(raw) {
+      let digits = raw.replace(/\D/g, '');
+      if (digits.length === 12 && digits.startsWith('52')) digits = digits.slice(2);
+      if (digits.length === 13 && digits.startsWith('521')) digits = digits.slice(3);
+      return digits;
+    }
+
+    // Filtra y elimina automáticamente servicios mayores a 90 días (3 meses)
+    function pruneExpired(client) {
+      const now = Date.now();
+      if (!Array.isArray(client.trips)) client.trips = [];
+      client.trips = client.trips.filter(t => (now - t.ts) <= NINETY_DAYS_MS);
+      return client;
+    }
+
+    async function loadData() {
+      const statusEl = document.getElementById('syncStatus');
+      if (firebaseBaseUrl) {
+        try {
+          statusEl.textContent = 'Sincronizando con Firebase...';
+          const res = await fetch(`${firebaseBaseUrl}/loyalty_clients.json`);
+          const data = await res.json();
+          clients = data || {};
+          localStorage.setItem('um_loyalty_clients', JSON.stringify(clients));
+          statusEl.textContent = '🟢 Conectado a Firebase (Servicios >90 días depurados)';
+        } catch (e) {
+          clients = JSON.parse(localStorage.getItem('um_loyalty_clients') || '{}');
+          statusEl.textContent = '🟡 Sin red: usando respaldo local';
+        }
+      } else {
+        clients = JSON.parse(localStorage.getItem('um_loyalty_clients') || '{}');
+        statusEl.textContent = '🔵 Guardado en este teléfono (Configura Firebase arriba para respaldo en nube)';
+      }
+
+      // Depurar vencidos en todos los clientes
+      Object.keys(clients).forEach(phone => {
+        clients[phone] = pruneExpired(clients[phone]);
+      });
+      await saveData();
+      renderClients();
+    }
+
+    async function saveData() {
+      localStorage.setItem('um_loyalty_clients', JSON.stringify(clients));
+      if (firebaseBaseUrl) {
+        try {
+          await fetch(`${firebaseBaseUrl}/loyalty_clients.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(clients)
+          });
+        } catch (e) {
+          console.error('Error guardando en Firebase:', e);
+        }
+      }
+    }
+
+    function autoFillName() {
+      const phone = cleanPhone(document.getElementById('phoneInput').value);
+      if (clients[phone] && clients[phone].name) {
+        document.getElementById('nameInput').value = clients[phone].name;
+      }
+    }
+
+    async function registerService() {
+      const phone = cleanPhone(document.getElementById('phoneInput').value);
+      const name = document.getElementById('nameInput').value.trim() || 'Cliente';
+      const type = document.getElementById('serviceType').value;
+
+      if (phone.length < 10) {
+        alert('Ingresa un número de WhatsApp válido de 10 dígitos.');
+        return;
+      }
+
+      if (!clients[phone]) {
+        clients[phone] = { name, trips: [], redeemedCount: 0 };
+      }
+
+      clients[phone].name = name;
+      clients[phone] = pruneExpired(clients[phone]);
+
+      if (clients[phone].trips.length >= 6) {
+        alert('Este cliente ya completó sus 6 servicios vigentes. Canjea su premio antes de iniciar un nuevo ciclo.');
+        renderClients();
+        return;
+      }
+
+      clients[phone].trips.push({
+        ts: Date.now(),
+        date: new Date().toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }),
+        type
+      });
+
+      await saveData();
+      renderClients();
+
+      document.getElementById('phoneInput').value = '';
+      document.getElementById('nameInput').value = '';
+      sendWhatsApp(phone);
+    }
+
+    function buildWhatsAppMessage(phone) {
+      const c = pruneExpired(clients[phone]);
+      const count = c.trips.length;
+      const remaining = 6 - count;
+
+      if (count >= 6) {
+        return `¡Muchas gracias por viajar con *Uber Macías*! 🎉\n\n¡FELICIDADES! Ya acumulaste *6 de 6 servicios* en los últimos 3 meses y desbloqueaste tu *7.º beneficio*:\n\n🎁 *Opción 1:* 1 viaje o mandado local *GRATIS* en Villa Juárez.\n🎁 *Opción 2:* *20% de descuento* en 1 viaje a Culiacán, Costa Rica o Navolato.\n\n⏰ *Válido de 6:00 AM a 6:00 PM* (vigencia de 30 días para canjear). ¡Avísame cuando gustes usarlo!`;
+      }
+
+      return `¡Muchas gracias por tu preferencia con *Uber Macías*! 🚖\n\nLlevas *${count} de 6 servicios* acumulados en tus últimos 3 meses (te faltan solo *${remaining}*).\n\nRecuerda que al juntar 6 viajes o mandados directos con un servidor, el *7.º servicio* puedes elegirlo entre:\n✅ *Viaje o mandado local GRATIS* en Villa Juárez.\n✅ *20% de descuento* en viaje a Culiacán, Costa Rica o Navolato.\n*(Aplican términos y condiciones, horario de 6:00 AM a 6:00 PM)*.\n\n¡Seguimos a tus órdenes!`;
+    }
+
+    function sendWhatsApp(phone) {
+      const text = encodeURIComponent(buildWhatsAppMessage(phone));
+      window.open(`https://wa.me/52${phone}?text=${text}`, '_blank');
+    }
+
+    async function redeemPrize(phone) {
+      if (!confirm('¿Confirmas que el cliente ya canjeó su 7.º servicio (Local Gratis o 20% Foráneo) y deseas reiniciar su contador a 0/6?')) return;
+      clients[phone].trips = [];
+      clients[phone].redeemedCount = (clients[phone].redeemedCount || 0) + 1;
+      await saveData();
+      renderClients();
+    }
+
+    async function removeLastTrip(phone) {
+      if (!confirm('¿Eliminar el último servicio registrado de este cliente?')) return;
+      clients[phone].trips.pop();
+      await saveData();
+      renderClients();
+    }
+
+    function renderClients() {
+      const container = document.getElementById('clientList');
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+      container.innerHTML = '';
+
+      const entries = Object.entries(clients)
+        .map(([phone, data]) => [phone, pruneExpired(data)])
+        .filter(([phone, data]) => phone.includes(query) || data.name.toLowerCase().includes(query))
+        .sort((a, b) => {
+          const lastA = a[1].trips.length ? a[1].trips[a[1].trips.length - 1].ts : 0;
+          const lastB = b[1].trips.length ? b[1].trips[b[1].trips.length - 1].ts : 0;
+          return lastB - lastA;
+        });
+
+      if (entries.length === 0) {
+        container.innerHTML = '<p style="color:var(--muted); text-align:center; font-size:0.9rem;">No hay clientes registrados aún.</p>';
+        return;
+      }
+
+      entries.forEach(([phone, c]) => {
+        const count = c.trips.length;
+        const isReady = count >= 6;
+
+        let dotsHtml = '';
+        for (let i = 1; i <= 6; i++) {
+          dotsHtml += `<div class="dot ${i <= count ? 'active' : ''}"></div>`;
+        }
+        dotsHtml += `<div class="dot ${isReady ? 'prize' : ''}"></div>`;
+
+        const datesList = c.trips.map(t => `${t.date} (${t.type.split(' ')[0]})`).join(' • ');
+
+        const div = document.createElement('div');
+        div.className = `client-item ${isReady ? 'ready' : ''}`;
+        div.innerHTML = `
+          <div class="client-header">
+            <div>
+              <strong>${c.name}</strong><br/>
+              <small style="color:var(--muted)">📱 ${phone} • Canjes previos: ${c.redeemedCount || 0}</small>
+            </div>
+            <span class="badge ${isReady ? 'gold' : ''}">${isReady ? '🎁 ¡PREMIO LISTO!' : `${count} / 6 servicios`}</span>
+          </div>
+          <div class="dots">${dotsHtml}</div>
+          <div class="history">${datesList || 'Sin servicios vigentes en los últimos 90 días'}</div>
+          <div class="actions">
+            <button class="btn btn-whatsapp btn-sm" onclick="sendWhatsApp('${phone}')">📲 Enviar Avance</button>
+            ${isReady ? `<button class="btn btn-redeem btn-sm" onclick="redeemPrize('${phone}')">🎁 Canjear 7.º</button>` : ''}
+            ${count > 0 ? `<button class="btn btn-danger btn-sm" onclick="removeLastTrip('${phone}')">↩️ Deshacer último</button>` : ''}
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
