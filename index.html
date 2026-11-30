@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Uber Macías — Control Cliente Frecuente (6+1)</title>
+  <title>Uber Macías — Control Cliente Frecuente (90 Días)</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -22,19 +22,19 @@
       background: var(--bg);
       color: var(--text);
       padding: 16px;
-      max-width: 540px;
+      max-width: 560px;
       margin-inline: auto;
     }
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       border-bottom: 1px solid #334155;
       padding-bottom: 12px;
     }
     header h1 {
-      font-size: 1.2rem;
+      font-size: 1.18rem;
       margin: 0;
       color: var(--accent);
     }
@@ -55,6 +55,39 @@
       margin-bottom: 16px;
       border: 1px solid #334155;
     }
+    /* Panel de Alertas de Vencimiento */
+    .alert-box {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .alert-box h2 {
+      margin: 0 0 8px 0;
+      font-size: 1rem;
+      color: #fcd34d;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .alert-item {
+      background: rgba(15, 23, 42, 0.75);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-left: 3px solid var(--gold);
+    }
+    .alert-item.urgent { border-left-color: var(--danger); }
+    .alert-info { font-size: 0.84rem; line-height: 1.35; }
+    .alert-info strong { color: #fff; }
+    .alert-info span { color: #fcd34d; display: block; font-size: 0.78rem; margin-top: 2px; }
+    .alert-item.urgent .alert-info span { color: #fca5a5; }
+
     label {
       display: block;
       font-size: 0.85rem;
@@ -87,15 +120,38 @@
       gap: 8px;
     }
     .btn-primary { background: var(--accent); color: #082f49; }
-    .btn-whatsapp { background: var(--green); color: #052e16; margin-top: 8px; }
-    .btn-redeem { background: var(--gold); color: #451a03; margin-top: 8px; }
+    .btn-whatsapp { background: var(--green); color: #052e16; }
+    .btn-warn { background: var(--gold); color: #451a03; }
+    .btn-redeem { background: var(--gold); color: #451a03; }
     .btn-sm {
-      padding: 7px 10px;
-      font-size: 0.82rem;
+      padding: 7px 11px;
+      font-size: 0.8rem;
       border-radius: 8px;
       width: auto;
+      white-space: nowrap;
     }
     .btn-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid var(--danger); }
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .filter-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      background: rgba(14, 165, 233, 0.2);
+      border-color: var(--accent);
+      color: #7dd3fc;
+    }
     .client-item {
       background: var(--card-light);
       border-radius: 12px;
@@ -104,6 +160,7 @@
       border-left: 4px solid var(--accent);
     }
     .client-item.ready { border-left-color: var(--gold); }
+    .client-item.expiring { border-left-color: var(--danger); }
     .client-header {
       display: flex;
       justify-content: space-between;
@@ -135,10 +192,40 @@
     }
     .dot.active { background: var(--accent); }
     .dot.prize { background: var(--gold); }
-    .history {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 6px;
+
+    /* Desglose detallado de fechas por viaje */
+    .trip-table {
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 8px;
+      font-size: 0.79rem;
+    }
+    .trip-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+      border-bottom: 1px solid #334155;
+      gap: 6px;
+    }
+    .trip-row:last-child { border-bottom: none; }
+    .days-pill {
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.74rem;
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      white-space: nowrap;
+    }
+    .days-pill.soon {
+      background: rgba(245, 158, 11, 0.25);
+      color: #fcd34d;
+    }
+    .days-pill.urgent {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
     }
     .actions {
       display: flex;
@@ -159,8 +246,8 @@
 
   <header>
     <div>
-      <h1>Uber Macías — Lealtad 6+1</h1>
-      <small>Ventana móvil de 90 días • Canje 6:00 AM - 6:00 PM</small>
+      <h1>Uber Macías — Lealtad (90 Días)</h1>
+      <small>Acumula 6 servicios en 90 días • Canje 6:00 AM - 6:00 PM</small>
     </div>
     <button class="btn-icon" onclick="toggleConfig()">⚙️ Firebase</button>
   </header>
@@ -171,7 +258,10 @@
     <button class="btn btn-primary" onclick="saveConfig()">Guardar Conexión</button>
   </div>
 
-  <div id="syncStatus" class="status-bar">Modo almacenamiento local activo</div>
+  <div id="syncStatus" class="status-bar">Cargando registros...</div>
+
+  <!-- AVISO AUTOMÁTICO AL INGRESAR -->
+  <div id="expirationAlerts" class="alert-box hidden"></div>
 
   <div class="card">
     <div class="row">
@@ -186,7 +276,7 @@
     </div>
     <label>Tipo de servicio directo realizado por mí</label>
     <select id="serviceType">
-      <option value="Viaje Local (Villa Juárez)">Viaje Local (Villa Juárez)</option>
+      <option value="Viaje Local">Viaje Local (Villa Juárez)</option>
       <option value="Mandado Local">Mandado Local</option>
       <option value="Viaje Foráneo">Viaje Foráneo</option>
     </select>
@@ -194,14 +284,22 @@
   </div>
 
   <div class="card">
-    <label>Buscar cliente registrado</label>
-    <input type="text" id="searchInput" placeholder="Buscar por teléfono o nombre..." oninput="renderClients()" />
+    <label>Consultar historial por número o nombre</label>
+    <input type="text" id="searchInput" placeholder="Escribe el número de WhatsApp o nombre..." oninput="renderClients()" />
+    <div class="filter-bar">
+      <button id="filterAll" class="filter-btn active" onclick="setFilter('all')">Todos los clientes</button>
+      <button id="filterExpiring" class="filter-btn" onclick="setFilter('expiring')">⚠️ Próximos a vencer</button>
+    </div>
     <div id="clientList"></div>
   </div>
 
   <script>
-    const NINETY_DAYS_MS = 90 * 24 * 60 * 60 * 1000;
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const NINETY_DAYS_MS = 90 * DAY_MS;
+    const ALERT_THRESHOLD_DAYS = 12; // Avisa cuando faltan 12 días o menos para que venza un viaje
+
     let clients = {};
+    let currentFilter = 'all';
     let firebaseBaseUrl = localStorage.getItem('um_firebase_url') || '';
 
     document.getElementById('firebaseUrl').value = firebaseBaseUrl;
@@ -218,6 +316,13 @@
       await loadData();
     }
 
+    function setFilter(mode) {
+      currentFilter = mode;
+      document.getElementById('filterAll').classList.toggle('active', mode === 'all');
+      document.getElementById('filterExpiring').classList.toggle('active', mode === 'expiring');
+      renderClients();
+    }
+
     function cleanPhone(raw) {
       let digits = raw.replace(/\D/g, '');
       if (digits.length === 12 && digits.startsWith('52')) digits = digits.slice(2);
@@ -225,7 +330,21 @@
       return digits;
     }
 
-    // Filtra y elimina automáticamente servicios mayores a 90 días (3 meses)
+    function formatDate(ts) {
+      return new Date(ts).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function getTripStats(ts) {
+      const expiresTs = ts + NINETY_DAYS_MS;
+      const daysLeft = Math.ceil((expiresTs - Date.now()) / DAY_MS);
+      return {
+        requestedDate: formatDate(ts),
+        expiresDate: formatDate(expiresTs),
+        daysLeft
+      };
+    }
+
+    // Elimina automáticamente servicios que ya rebasaron los 90 días
     function pruneExpired(client) {
       const now = Date.now();
       if (!Array.isArray(client.trips)) client.trips = [];
@@ -242,7 +361,7 @@
           const data = await res.json();
           clients = data || {};
           localStorage.setItem('um_loyalty_clients', JSON.stringify(clients));
-          statusEl.textContent = '🟢 Conectado a Firebase (Servicios >90 días depurados)';
+          statusEl.textContent = '🟢 Conectado a Firebase (Vigencia automática de 90 días)';
         } catch (e) {
           clients = JSON.parse(localStorage.getItem('um_loyalty_clients') || '{}');
           statusEl.textContent = '🟡 Sin red: usando respaldo local';
@@ -252,11 +371,11 @@
         statusEl.textContent = '🔵 Guardado en este teléfono (Configura Firebase arriba para respaldo en nube)';
       }
 
-      // Depurar vencidos en todos los clientes
       Object.keys(clients).forEach(phone => {
         clients[phone] = pruneExpired(clients[phone]);
       });
       await saveData();
+      renderAlerts();
       renderClients();
     }
 
@@ -280,6 +399,9 @@
       if (clients[phone] && clients[phone].name) {
         document.getElementById('nameInput').value = clients[phone].name;
       }
+      // Filtra automáticamente abajo para ver el historial de ese número mientras lo escribes
+      document.getElementById('searchInput').value = phone;
+      renderClients();
     }
 
     async function registerService() {
@@ -300,45 +422,109 @@
       clients[phone] = pruneExpired(clients[phone]);
 
       if (clients[phone].trips.length >= 6) {
-        alert('Este cliente ya completó sus 6 servicios vigentes. Canjea su premio antes de iniciar un nuevo ciclo.');
+        alert('Este cliente ya completó sus 6 servicios vigentes en los últimos 90 días. Canjea su premio antes de iniciar un nuevo ciclo.');
         renderClients();
         return;
       }
 
+      const now = Date.now();
       clients[phone].trips.push({
-        ts: Date.now(),
-        date: new Date().toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }),
+        ts: now,
+        date: formatDate(now),
         type
       });
 
       await saveData();
+      renderAlerts();
       renderClients();
 
       document.getElementById('phoneInput').value = '';
       document.getElementById('nameInput').value = '';
-      sendWhatsApp(phone);
+      document.getElementById('searchInput').value = '';
+      sendWhatsApp(phone, 'progress');
     }
 
-    function buildWhatsAppMessage(phone) {
+    // Renderiza el aviso automático al abrir la app
+    function renderAlerts() {
+      const alertBox = document.getElementById('expirationAlerts');
+      const expiringList = [];
+
+      Object.entries(clients).forEach(([phone, rawClient]) => {
+        const c = pruneExpired(rawClient);
+        if (c.trips.length === 0) return;
+
+        // Ordenar del más antiguo al más reciente
+        const sortedTrips = [...c.trips].sort((a, b) => a.ts - b.ts);
+        const oldestTrip = sortedTrips[0];
+        const stats = getTripStats(oldestTrip.ts);
+
+        if (stats.daysLeft <= ALERT_THRESHOLD_DAYS) {
+          expiringList.push({
+            phone,
+            name: c.name,
+            count: c.trips.length,
+            daysLeft: stats.daysLeft,
+            expiresDate: stats.expiresDate,
+            requestedDate: stats.requestedDate
+          });
+        }
+      });
+
+      if (expiringList.length === 0) {
+        alertBox.classList.add('hidden');
+        alertBox.innerHTML = '';
+        return;
+      }
+
+      expiringList.sort((a, b) => a.daysLeft - b.daysLeft);
+
+      let html = `<h2>⚠️ Avisos de Vencimiento (Lapso de 90 días)</h2>`;
+      expiringList.forEach(item => {
+        const isUrgent = item.daysLeft <= 4;
+        const dayText = item.daysLeft <= 0 ? 'Vence HOY' : `Vence en ${item.daysLeft} día${item.daysLeft === 1 ? '' : 's'} (${item.expiresDate})`;
+        html += `
+          <div class="alert-item ${isUrgent ? 'urgent' : ''}">
+            <div class="alert-info">
+              <strong>${item.name} (${item.phone})</strong> — Lleva ${item.count}/6 servicios
+              <span>⏳ Su viaje del ${item.requestedDate}: ${dayText}</span>
+            </div>
+            <button class="btn btn-warn btn-sm" onclick="sendWhatsApp('${item.phone}', 'reminder')">🔔 Recordar</button>
+          </div>
+        `;
+      });
+
+      alertBox.innerHTML = html;
+      alertBox.classList.remove('hidden');
+    }
+
+    function buildWhatsAppMessage(phone, mode = 'progress') {
       const c = pruneExpired(clients[phone]);
       const count = c.trips.length;
       const remaining = 6 - count;
+      const sortedTrips = [...c.trips].sort((a, b) => a.ts - b.ts);
+      const oldestStats = sortedTrips.length ? getTripStats(sortedTrips[0].ts) : null;
+
+      if (mode === 'reminder' && oldestStats) {
+        if (count >= 6) {
+          return `¡Hola! Te saludamos de *Uber Macías* 🚖.\n\nTe recordamos que ya tienes tus *6 de 6 servicios completos* y tu *7.º beneficio* está listo para usarse (viaje/mandado local *GRATIS* en Villa Juárez o *20% de descuento* a Culiacán, Costa Rica o Navolato).\n\n⏳ *Aviso importante:* Tu primer servicio acumulado vence el *${oldestStats.expiresDate}* (en ${oldestStats.daysLeft} días). ¡Aprovecha y canjéalo antes de esa fecha de 6:00 AM a 6:00 PM!`;
+        }
+        return `¡Hola! Te saludamos de *Uber Macías* 🚖.\n\nTe recordamos que llevas *${count} de 6 servicios* acumulados (te faltan solo *${remaining}* para ganar tu *7.º servicio GRATIS* local o *20% de descuento* a Culiacán, Costa Rica o Navolato).\n\n⏳ *Aviso:* Tu servicio del *${oldestStats.requestedDate}* cumple sus 90 días el próximo *${oldestStats.expiresDate}* (en ${oldestStats.daysLeft} días). ¡Agenda tu próximo viaje o mandado antes de que venza para que no pierdas tu avance!`;
+      }
 
       const thanksHeader = `Gracias por su preferencia con *Uber Macías*.\n\nAgradecemos mucho su confianza; si desea compartirnos algún comentario o sugerencia sobre su traslado, lo leemos con gusto. ¡Que tenga excelente día y seguimos a la orden!`;
 
       if (count >= 6) {
-        return `${thanksHeader}\n\n🎉 *¡FELICIDADES! Ya acumulaste 6 de 6 servicios* en los últimos 3 meses y desbloqueaste tu *7.º beneficio*:\n\n🎁 *Opción 1:* 1 viaje o mandado local *GRATIS* en Villa Juárez.\n🎁 *Opción 2:* *20% de descuento* en 1 viaje a Culiacán, Costa Rica o Navolato.\n\n⏰ *Válido de 6:00 AM a 6:00 PM* (vigencia de 30 días para canjear). ¡Avísame cuando gustes usarlo!`;
+        return `${thanksHeader}\n\n🎉 *¡FELICIDADES! Ya acumulaste 6 de 6 servicios* en un lapso de 90 días y desbloqueaste tu *7.º beneficio*:\n\n🎁 *Opción 1:* 1 viaje o mandado local *GRATIS* en Villa Juárez.\n🎁 *Opción 2:* *20% de descuento* en 1 viaje a Culiacán, Costa Rica o Navolato.\n\n⏰ *Válido de 6:00 AM a 6:00 PM* (vigencia de 90 días desde tu primer servicio acumulado). ¡Avísame cuando gustes usarlo!`;
       }
 
-      return `${thanksHeader}\n\n🚖 *Programa Cliente Frecuente:* Llevas *${count} de 6 servicios* acumulados en tus últimos 3 meses (te faltan solo *${remaining}*).\n\nRecuerda que al juntar 6 viajes o mandados directos con un servidor, en tu *7.º servicio* eliges:\n✅ *Viaje o mandado local GRATIS* en Villa Juárez.\n✅ *20% de descuento* en viaje a Culiacán, Costa Rica o Navolato.\n*(Aplican términos y condiciones, horario de 6:00 AM a 6:00 PM)*.`;
+      return `${thanksHeader}\n\n🚖 *Programa Cliente Frecuente:* Llevas *${count} de 6 servicios* acumulados en un lapso de 90 días (te faltan solo *${remaining}*).\n\nRecuerda que al juntar 6 viajes o mandados directos con un servidor, en tu *7.º servicio* eliges:\n✅ *Viaje o mandado local GRATIS* en Villa Juárez.\n✅ *20% de descuento* en viaje a Culiacán, Costa Rica o Navolato.\n*(Aplican términos y condiciones, horario de 6:00 AM a 6:00 PM)*.`;
     }
 
-    function sendWhatsApp(phone) {
-      const text = encodeURIComponent(buildWhatsAppMessage(phone));
+    function sendWhatsApp(phone, mode = 'progress') {
+      const text = encodeURIComponent(buildWhatsAppMessage(phone, mode));
       const isAndroid = /Android/i.test(navigator.userAgent);
 
       if (isAndroid) {
-        // Abre directamente WhatsApp Business (com.whatsapp.w4b)
         window.location.href = `intent://send?phone=52${phone}&text=${text}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end`;
       } else {
         window.open(`https://wa.me/52${phone}?text=${text}`, '_blank');
@@ -350,6 +536,7 @@
       clients[phone].trips = [];
       clients[phone].redeemedCount = (clients[phone].redeemedCount || 0) + 1;
       await saveData();
+      renderAlerts();
       renderClients();
     }
 
@@ -357,6 +544,7 @@
       if (!confirm('¿Eliminar el último servicio registrado de este cliente?')) return;
       clients[phone].trips.pop();
       await saveData();
+      renderAlerts();
       renderClients();
     }
 
@@ -367,7 +555,16 @@
 
       const entries = Object.entries(clients)
         .map(([phone, data]) => [phone, pruneExpired(data)])
-        .filter(([phone, data]) => phone.includes(query) || data.name.toLowerCase().includes(query))
+        .filter(([phone, data]) => {
+          const matchesQuery = phone.includes(query) || data.name.toLowerCase().includes(query);
+          if (!matchesQuery) return false;
+          if (currentFilter === 'expiring') {
+            if (data.trips.length === 0) return false;
+            const oldestTs = Math.min(...data.trips.map(t => t.ts));
+            return getTripStats(oldestTs).daysLeft <= ALERT_THRESHOLD_DAYS;
+          }
+          return true;
+        })
         .sort((a, b) => {
           const lastA = a[1].trips.length ? a[1].trips[a[1].trips.length - 1].ts : 0;
           const lastB = b[1].trips.length ? b[1].trips[b[1].trips.length - 1].ts : 0;
@@ -375,13 +572,15 @@
         });
 
       if (entries.length === 0) {
-        container.innerHTML = '<p style="color:var(--muted); text-align:center; font-size:0.9rem;">No hay clientes registrados aún.</p>';
+        container.innerHTML = '<p style="color:var(--muted); text-align:center; font-size:0.9rem;">No se encontraron clientes con ese criterio.</p>';
         return;
       }
 
       entries.forEach(([phone, c]) => {
         const count = c.trips.length;
         const isReady = count >= 6;
+        const sortedTrips = [...c.trips].sort((a, b) => a.ts - b.ts);
+        const hasExpiringSoon = sortedTrips.some(t => getTripStats(t.ts).daysLeft <= ALERT_THRESHOLD_DAYS);
 
         let dotsHtml = '';
         for (let i = 1; i <= 6; i++) {
@@ -389,10 +588,35 @@
         }
         dotsHtml += `<div class="dot ${isReady ? 'prize' : ''}"></div>`;
 
-        const datesList = c.trips.map(t => `${t.date} (${t.type.split(' ')[0]})`).join(' • ');
+        // Tabla de fechas y vencimientos de cada viaje de este número
+        let tripsHtml = '';
+        if (sortedTrips.length > 0) {
+          tripsHtml = '<div class="trip-table">';
+          sortedTrips.forEach((t, idx) => {
+            const st = getTripStats(t.ts);
+            let pillClass = '';
+            if (st.daysLeft <= 4) pillClass = 'urgent';
+            else if (st.daysLeft <= ALERT_THRESHOLD_DAYS) pillClass = 'soon';
+
+            tripsHtml += `
+              <div class="trip-row">
+                <div>
+                  <strong>#${idx + 1} ${t.type}</strong><br/>
+                  <span style="color:var(--muted)">Pedido: ${st.requestedDate} • Vence: ${st.expiresDate}</span>
+                </div>
+                <span class="days-pill ${pillClass}">
+                  ${st.daysLeft <= 0 ? 'Vence hoy' : `${st.daysLeft} días`}
+                </span>
+              </div>
+            `;
+          });
+          tripsHtml += '</div>';
+        } else {
+          tripsHtml = '<div class="trip-table" style="color:var(--muted)">Sin servicios vigentes en los últimos 90 días</div>';
+        }
 
         const div = document.createElement('div');
-        div.className = `client-item ${isReady ? 'ready' : ''}`;
+        div.className = `client-item ${isReady ? 'ready' : (hasExpiringSoon ? 'expiring' : '')}`;
         div.innerHTML = `
           <div class="client-header">
             <div>
@@ -402,9 +626,10 @@
             <span class="badge ${isReady ? 'gold' : ''}">${isReady ? '🎁 ¡PREMIO LISTO!' : `${count} / 6 servicios`}</span>
           </div>
           <div class="dots">${dotsHtml}</div>
-          <div class="history">${datesList || 'Sin servicios vigentes en los últimos 90 días'}</div>
+          ${tripsHtml}
           <div class="actions">
-            <button class="btn btn-whatsapp btn-sm" onclick="sendWhatsApp('${phone}')">📲 Enviar Avance</button>
+            <button class="btn btn-whatsapp btn-sm" onclick="sendWhatsApp('${phone}', 'progress')">📲 Enviar Avance</button>
+            ${hasExpiringSoon ? `<button class="btn btn-warn btn-sm" onclick="sendWhatsApp('${phone}', 'reminder')">🔔 Recordar Vencimiento</button>` : ''}
             ${isReady ? `<button class="btn btn-redeem btn-sm" onclick="redeemPrize('${phone}')">🎁 Canjear 7.º</button>` : ''}
             ${count > 0 ? `<button class="btn btn-danger btn-sm" onclick="removeLastTrip('${phone}')">↩️ Deshacer último</button>` : ''}
           </div>
