@@ -2,8 +2,10 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Uber Macías — Control Cliente Frecuente (90 Días)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Uber Macías — Lealtad 90 Días</title>
+  <link rel="manifest" href="manifest.json" />
   <style>
     :root {
       --bg: #0f172a;
@@ -24,20 +26,17 @@
       padding: 16px;
       max-width: 560px;
       margin-inline: auto;
+      padding-bottom: 48px;
     }
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       border-bottom: 1px solid #334155;
       padding-bottom: 12px;
     }
-    header h1 {
-      font-size: 1.18rem;
-      margin: 0;
-      color: var(--accent);
-    }
+    header h1 { font-size: 1.15rem; margin: 0; color: var(--accent); }
     header small { color: var(--muted); display: block; font-size: 0.78rem; }
     .btn-icon {
       background: var(--card);
@@ -48,6 +47,23 @@
       cursor: pointer;
       font-size: 0.85rem;
     }
+    .sync-banner {
+      background: var(--card);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+    .sync-banner.pending {
+      border-color: var(--gold);
+      background: rgba(245, 158, 11, 0.12);
+      color: #fcd34d;
+    }
     .card {
       background: var(--card);
       border-radius: 14px;
@@ -55,7 +71,6 @@
       margin-bottom: 16px;
       border: 1px solid #334155;
     }
-    /* Panel de Alertas de Vencimiento */
     .alert-box {
       background: rgba(245, 158, 11, 0.14);
       border: 1px solid var(--gold);
@@ -63,16 +78,14 @@
       padding: 14px;
       margin-bottom: 16px;
     }
-    .alert-box h2 {
-      margin: 0 0 8px 0;
-      font-size: 1rem;
-      color: #fcd34d;
-      display: flex;
-      align-items: center;
-      gap: 6px;
+    .alert-box.msg-queue {
+      background: rgba(34, 197, 94, 0.12);
+      border-color: var(--green);
     }
+    .alert-box h2 { margin: 0 0 8px 0; font-size: 0.98rem; color: #fcd34d; }
+    .alert-box.msg-queue h2 { color: #86efac; }
     .alert-item {
-      background: rgba(15, 23, 42, 0.75);
+      background: rgba(15, 23, 42, 0.8);
       border-radius: 10px;
       padding: 10px 12px;
       margin-top: 8px;
@@ -83,17 +96,12 @@
       border-left: 3px solid var(--gold);
     }
     .alert-item.urgent { border-left-color: var(--danger); }
+    .alert-item.msg { border-left-color: var(--green); }
     .alert-info { font-size: 0.84rem; line-height: 1.35; }
-    .alert-info strong { color: #fff; }
     .alert-info span { color: #fcd34d; display: block; font-size: 0.78rem; margin-top: 2px; }
     .alert-item.urgent .alert-info span { color: #fca5a5; }
-
-    label {
-      display: block;
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
+    .alert-item.msg .alert-info span { color: #86efac; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
     input, select {
       width: 100%;
       padding: 12px;
@@ -111,7 +119,7 @@
       padding: 13px;
       border: none;
       border-radius: 10px;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -120,30 +128,20 @@
       gap: 8px;
     }
     .btn-primary { background: var(--accent); color: #082f49; }
+    .btn-secondary { background: #334155; color: var(--text); margin-top: 8px; }
     .btn-whatsapp { background: var(--green); color: #052e16; }
-    .btn-warn { background: var(--gold); color: #451a03; }
-    .btn-redeem { background: var(--gold); color: #451a03; }
-    .btn-sm {
-      padding: 7px 11px;
-      font-size: 0.8rem;
-      border-radius: 8px;
-      width: auto;
-      white-space: nowrap;
-    }
+    .btn-warn, .btn-redeem { background: var(--gold); color: #451a03; }
+    .btn-sm { padding: 7px 11px; font-size: 0.8rem; border-radius: 8px; width: auto; white-space: nowrap; }
     .btn-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid var(--danger); }
-    .filter-bar {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .filter-bar { display: flex; gap: 6px; margin-bottom: 12px; }
     .filter-btn {
       flex: 1;
-      padding: 8px;
+      padding: 8px 6px;
       border-radius: 8px;
       border: 1px solid #475569;
       background: var(--bg);
       color: var(--muted);
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -161,39 +159,27 @@
     }
     .client-item.ready { border-left-color: var(--gold); }
     .client-item.expiring { border-left-color: var(--danger); }
-    .client-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 8px;
-    }
+    .client-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; gap: 8px; }
     .badge {
       padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       background: rgba(14, 165, 233, 0.2);
       color: #7dd3fc;
+      white-space: nowrap;
     }
-    .badge.gold {
-      background: rgba(245, 158, 11, 0.25);
-      color: #fcd34d;
+    .badge.gold { background: rgba(245, 158, 11, 0.25); color: #fcd34d; }
+    .badge.msg-pending {
+      background: rgba(34, 197, 94, 0.22);
+      color: #86efac;
+      margin-top: 4px;
+      display: inline-block;
     }
-    .dots {
-      display: flex;
-      gap: 6px;
-      margin: 10px 0;
-    }
-    .dot {
-      flex: 1;
-      height: 10px;
-      border-radius: 999px;
-      background: #475569;
-    }
+    .dots { display: flex; gap: 6px; margin: 10px 0; }
+    .dot { flex: 1; height: 10px; border-radius: 999px; background: #475569; }
     .dot.active { background: var(--accent); }
     .dot.prize { background: var(--gold); }
-
-    /* Desglose detallado de fechas por viaje */
     .trip-table {
       background: rgba(15, 23, 42, 0.6);
       border-radius: 8px;
@@ -219,27 +205,10 @@
       color: #86efac;
       white-space: nowrap;
     }
-    .days-pill.soon {
-      background: rgba(245, 158, 11, 0.25);
-      color: #fcd34d;
-    }
-    .days-pill.urgent {
-      background: rgba(239, 68, 68, 0.25);
-      color: #fca5a5;
-    }
-    .actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 10px;
-    }
+    .days-pill.soon { background: rgba(245, 158, 11, 0.25); color: #fcd34d; }
+    .days-pill.urgent { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .hidden { display: none; }
-    .status-bar {
-      font-size: 0.78rem;
-      color: var(--muted);
-      text-align: center;
-      margin-bottom: 12px;
-    }
   </style>
 </head>
 <body>
@@ -247,20 +216,28 @@
   <header>
     <div>
       <h1>Uber Macías — Lealtad (90 Días)</h1>
-      <small>Acumula 6 servicios en 90 días • Canje 6:00 AM - 6:00 PM</small>
+      <small>Acumula a cualquier hora • Canje 6:00 AM - 6:00 PM</small>
     </div>
-    <button class="btn-icon" onclick="toggleConfig()">⚙️ Firebase</button>
+    <button class="btn-icon" onclick="toggleConfig()">⚙️ Nube</button>
   </header>
 
   <div id="configPanel" class="card hidden">
-    <label>URL de Firebase Realtime Database (Opcional, para respaldo en la nube)</label>
+    <label>URL de Firebase Realtime Database (Respaldo automático al conectar Wi-Fi/Datos)</label>
     <input type="url" id="firebaseUrl" placeholder="https://tu-proyecto-default-rtdb.firebaseio.com" />
-    <button class="btn btn-primary" onclick="saveConfig()">Guardar Conexión</button>
+    <button class="btn btn-primary" onclick="saveConfig()">Guardar URL y Sincronizar</button>
+    <button class="btn btn-secondary" onclick="exportBackup()">📋 Copiar respaldo manual (JSON)</button>
   </div>
 
-  <div id="syncStatus" class="status-bar">Cargando registros...</div>
+  <!-- BARRA DE ESTADO OFFLINE / SINCRONIZACIÓN -->
+  <div id="syncBanner" class="sync-banner">
+    <span id="syncText">Cargando memoria local...</span>
+    <button id="syncNowBtn" class="btn btn-warn btn-sm hidden" onclick="syncToCloud()">☁️ Subir ahora</button>
+  </div>
 
-  <!-- AVISO AUTOMÁTICO AL INGRESAR -->
+  <!-- COLA DE MENSAJES PENDIENTES DE ENVIAR POR WHATSAPP -->
+  <div id="pendingMessagesBox" class="alert-box msg-queue hidden"></div>
+
+  <!-- AVISOS DE VENCIMIENTO -->
   <div id="expirationAlerts" class="alert-box hidden"></div>
 
   <div class="card">
@@ -271,7 +248,7 @@
       </div>
       <div>
         <label>Nombre / Referencia</label>
-        <input type="text" id="nameInput" placeholder="Ej. Sra. Ana / Hospital" />
+        <input type="text" id="nameInput" placeholder="Ej. Sra. Ana" />
       </div>
     </div>
     <label>Tipo de servicio directo realizado por mí</label>
@@ -280,27 +257,39 @@
       <option value="Mandado Local">Mandado Local</option>
       <option value="Viaje Foráneo">Viaje Foráneo</option>
     </select>
-    <button class="btn btn-primary" onclick="registerService()">➕ Registrar Servicio (+1)</button>
+    <button class="btn btn-primary" onclick="registerService(true)">➕ Registrar y Abrir WhatsApp</button>
+    <button class="btn btn-secondary" onclick="registerService(false)">💾 Solo Guardar (Enviar mensaje después)</button>
   </div>
 
   <div class="card">
     <label>Consultar historial por número o nombre</label>
-    <input type="text" id="searchInput" placeholder="Escribe el número de WhatsApp o nombre..." oninput="renderClients()" />
+    <input type="text" id="searchInput" placeholder="Escribe número de WhatsApp o nombre..." oninput="renderClients()" />
     <div class="filter-bar">
-      <button id="filterAll" class="filter-btn active" onclick="setFilter('all')">Todos los clientes</button>
-      <button id="filterExpiring" class="filter-btn" onclick="setFilter('expiring')">⚠️ Próximos a vencer</button>
+      <button id="filterAll" class="filter-btn active" onclick="setFilter('all')">Todos</button>
+      <button id="filterMsg" class="filter-btn" onclick="setFilter('msg')">📩 Por enviar</button>
+      <button id="filterExpiring" class="filter-btn" onclick="setFilter('expiring')">⚠️ Por vencer</button>
     </div>
     <div id="clientList"></div>
   </div>
 
   <script>
+    // Registro del Service Worker compatible con cualquier ruta en GitHub Pages
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').then(reg => {
+          reg.update();
+        }).catch(err => console.log('SW:', err));
+      });
+    }
+
     const DAY_MS = 24 * 60 * 60 * 1000;
     const NINETY_DAYS_MS = 90 * DAY_MS;
-    const ALERT_THRESHOLD_DAYS = 12; // Avisa cuando faltan 12 días o menos para que venza un viaje
+    const ALERT_THRESHOLD_DAYS = 12;
 
     let clients = {};
     let currentFilter = 'all';
     let firebaseBaseUrl = localStorage.getItem('um_firebase_url') || '';
+    let hasPendingCloudSync = localStorage.getItem('um_pending_sync') === 'true';
 
     document.getElementById('firebaseUrl').value = firebaseBaseUrl;
 
@@ -313,12 +302,25 @@
       firebaseBaseUrl = url;
       localStorage.setItem('um_firebase_url', url);
       toggleConfig();
-      await loadData();
+      if (url) {
+        hasPendingCloudSync = true;
+        localStorage.setItem('um_pending_sync', 'true');
+        await syncToCloud();
+      } else {
+        updateSyncBanner();
+      }
+    }
+
+    function exportBackup() {
+      const dataStr = JSON.stringify(clients);
+      navigator.clipboard?.writeText(dataStr);
+      alert('Respaldo copiado al portapapeles. Puedes pegarlo en un chat contigo mismo en WhatsApp.');
     }
 
     function setFilter(mode) {
       currentFilter = mode;
       document.getElementById('filterAll').classList.toggle('active', mode === 'all');
+      document.getElementById('filterMsg').classList.toggle('active', mode === 'msg');
       document.getElementById('filterExpiring').classList.toggle('active', mode === 'expiring');
       renderClients();
     }
@@ -337,14 +339,9 @@
     function getTripStats(ts) {
       const expiresTs = ts + NINETY_DAYS_MS;
       const daysLeft = Math.ceil((expiresTs - Date.now()) / DAY_MS);
-      return {
-        requestedDate: formatDate(ts),
-        expiresDate: formatDate(expiresTs),
-        daysLeft
-      };
+      return { requestedDate: formatDate(ts), expiresDate: formatDate(expiresTs), daysLeft };
     }
 
-    // Elimina automáticamente servicios que ya rebasaron los 90 días
     function pruneExpired(client) {
       const now = Date.now();
       if (!Array.isArray(client.trips)) client.trips = [];
@@ -352,44 +349,113 @@
       return client;
     }
 
-    async function loadData() {
-      const statusEl = document.getElementById('syncStatus');
-      if (firebaseBaseUrl) {
-        try {
-          statusEl.textContent = 'Sincronizando con Firebase...';
-          const res = await fetch(`${firebaseBaseUrl}/loyalty_clients.json`);
-          const data = await res.json();
-          clients = data || {};
-          localStorage.setItem('um_loyalty_clients', JSON.stringify(clients));
-          statusEl.textContent = '🟢 Conectado a Firebase (Vigencia automática de 90 días)';
-        } catch (e) {
-          clients = JSON.parse(localStorage.getItem('um_loyalty_clients') || '{}');
-          statusEl.textContent = '🟡 Sin red: usando respaldo local';
-        }
-      } else {
-        clients = JSON.parse(localStorage.getItem('um_loyalty_clients') || '{}');
-        statusEl.textContent = '🔵 Guardado en este teléfono (Configura Firebase arriba para respaldo en nube)';
+    function updateSyncBanner(customMsg = null) {
+      const banner = document.getElementById('syncBanner');
+      const textEl = document.getElementById('syncText');
+      const btn = document.getElementById('syncNowBtn');
+
+      if (!firebaseBaseUrl) {
+        banner.classList.remove('pending');
+        btn.classList.add('hidden');
+        textEl.textContent = '📱 Guardado 100% en memoria del teléfono (Sin conexión)';
+        return;
       }
 
-      Object.keys(clients).forEach(phone => {
-        clients[phone] = pruneExpired(clients[phone]);
-      });
-      await saveData();
-      renderAlerts();
-      renderClients();
+      if (hasPendingCloudSync) {
+        banner.classList.add('pending');
+        btn.classList.remove('hidden');
+        textEl.textContent = navigator.onLine
+          ? '⏳ Cambios locales listos para subir a Firebase'
+          : '📴 Sin internet: guardado en teléfono (se subirá al conectar)';
+      } else {
+        banner.classList.remove('pending');
+        btn.classList.add('hidden');
+        textEl.textContent = customMsg || (navigator.onLine
+          ? '🟢 Memoria local y nube sincronizadas'
+          : '📴 Modo sin conexión activo (Datos al día)');
+      }
     }
 
-    async function saveData() {
+    // Guarda SIEMPRE primero en localStorage y luego intenta subir a Firebase sin bloquear
+    function saveLocalAndQueueSync() {
       localStorage.setItem('um_loyalty_clients', JSON.stringify(clients));
       if (firebaseBaseUrl) {
-        try {
-          await fetch(`${firebaseBaseUrl}/loyalty_clients.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(clients)
-          });
-        } catch (e) {
-          console.error('Error guardando en Firebase:', e);
+        hasPendingCloudSync = true;
+        localStorage.setItem('um_pending_sync', 'true');
+        updateSyncBanner();
+        if (navigator.onLine) {
+          syncToCloud();
+        }
+      } else {
+        updateSyncBanner();
+      }
+    }
+
+    async function syncToCloud() {
+      if (!firebaseBaseUrl) return;
+      const textEl = document.getElementById('syncText');
+      textEl.textContent = '☁️ Subiendo cambios a la nube...';
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+      try {
+        const res = await fetch(`${firebaseBaseUrl}/loyalty_clients.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(clients),
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        if (res.ok) {
+          hasPendingCloudSync = false;
+          localStorage.setItem('um_pending_sync', 'false');
+          updateSyncBanner('🟢 ¡Sincronizado con la nube!');
+        } else {
+          updateSyncBanner();
+        }
+      } catch (e) {
+        clearTimeout(timeoutId);
+        // Si solo tienes datos para WhatsApp y no internet general, falla sin trabar la app
+        updateSyncBanner();
+      }
+    }
+
+    async function loadData() {
+      // 1. Cargar inmediatamente desde memoria local (cero espera)
+      clients = JSON.parse(localStorage.getItem('um_loyalty_clients') || '{}');
+      Object.keys(clients).forEach(phone => { clients[phone] = pruneExpired(clients[phone]); });
+      localStorage.setItem('um_loyalty_clients', JSON.stringify(clients));
+
+      renderPendingMessages();
+      renderAlerts();
+      renderClients();
+      updateSyncBanner();
+
+      // 2. Si hay cambios pendientes, subirlos; si no, bajar respaldo de Firebase solo si hay internet real
+      if (firebaseBaseUrl && navigator.onLine) {
+        if (hasPendingCloudSync) {
+          await syncToCloud();
+        } else {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 4500);
+          try {
+            const res = await fetch(`${firebaseBaseUrl}/loyalty_clients.json`, { signal: controller.signal });
+            clearTimeout(timeoutId);
+            const cloudData = await res.json();
+            if (cloudData && Object.keys(cloudData).length > 0) {
+              clients = cloudData;
+              Object.keys(clients).forEach(phone => { clients[phone] = pruneExpired(clients[phone]); });
+              localStorage.setItem('um_loyalty_clients', JSON.stringify(clients));
+              renderPendingMessages();
+              renderAlerts();
+              renderClients();
+            }
+            updateSyncBanner();
+          } catch (e) {
+            clearTimeout(timeoutId);
+            updateSyncBanner();
+          }
         }
       }
     }
@@ -399,12 +465,11 @@
       if (clients[phone] && clients[phone].name) {
         document.getElementById('nameInput').value = clients[phone].name;
       }
-      // Filtra automáticamente abajo para ver el historial de ese número mientras lo escribes
       document.getElementById('searchInput').value = phone;
       renderClients();
     }
 
-    async function registerService() {
+    function registerService(openWhatsAppNow = true) {
       const phone = cleanPhone(document.getElementById('phoneInput').value);
       const name = document.getElementById('nameInput').value.trim() || 'Cliente';
       const type = document.getElementById('serviceType').value;
@@ -414,37 +479,62 @@
         return;
       }
 
-      if (!clients[phone]) {
-        clients[phone] = { name, trips: [], redeemedCount: 0 };
-      }
-
+      if (!clients[phone]) clients[phone] = { name, trips: [], redeemedCount: 0, pendingMsg: false };
       clients[phone].name = name;
       clients[phone] = pruneExpired(clients[phone]);
 
       if (clients[phone].trips.length >= 6) {
-        alert('Este cliente ya completó sus 6 servicios vigentes en los últimos 90 días. Canjea su premio antes de iniciar un nuevo ciclo.');
+        alert('Este cliente ya completó sus 6 servicios vigentes en 90 días. Canjea su premio antes de iniciar un nuevo ciclo.');
         renderClients();
         return;
       }
 
       const now = Date.now();
-      clients[phone].trips.push({
-        ts: now,
-        date: formatDate(now),
-        type
-      });
+      clients[phone].trips.push({ ts: now, date: formatDate(now), type });
+      // Marcar mensaje como pendiente hasta que se abra WhatsApp
+      clients[phone].pendingMsg = !openWhatsAppNow;
 
-      await saveData();
+      saveLocalAndQueueSync();
+      renderPendingMessages();
       renderAlerts();
       renderClients();
 
       document.getElementById('phoneInput').value = '';
       document.getElementById('nameInput').value = '';
       document.getElementById('searchInput').value = '';
-      sendWhatsApp(phone, 'progress');
+
+      if (openWhatsAppNow) {
+        sendWhatsApp(phone, 'progress');
+      }
     }
 
-    // Renderiza el aviso automático al abrir la app
+    function renderPendingMessages() {
+      const box = document.getElementById('pendingMessagesBox');
+      const pendingList = Object.entries(clients).filter(([_, c]) => c.pendingMsg);
+
+      if (pendingList.length === 0) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+
+      let html = `<h2>📩 Mensajes pendientes de enviar por WhatsApp (${pendingList.length})</h2>`;
+      pendingList.forEach(([phone, c]) => {
+        html += `
+          <div class="alert-item msg">
+            <div class="alert-info">
+              <strong>${c.name} (${phone})</strong> — Lleva ${c.trips.length}/6 servicios
+              <span>Registrado sin enviar comprobante todavía</span>
+            </div>
+            <button class="btn btn-whatsapp btn-sm" onclick="sendWhatsApp('${phone}', 'progress')">📲 Enviar ahora</button>
+          </div>
+        `;
+      });
+
+      box.innerHTML = html;
+      box.classList.remove('hidden');
+    }
+
     function renderAlerts() {
       const alertBox = document.getElementById('expirationAlerts');
       const expiringList = [];
@@ -452,12 +542,8 @@
       Object.entries(clients).forEach(([phone, rawClient]) => {
         const c = pruneExpired(rawClient);
         if (c.trips.length === 0) return;
-
-        // Ordenar del más antiguo al más reciente
         const sortedTrips = [...c.trips].sort((a, b) => a.ts - b.ts);
-        const oldestTrip = sortedTrips[0];
-        const stats = getTripStats(oldestTrip.ts);
-
+        const stats = getTripStats(sortedTrips[0].ts);
         if (stats.daysLeft <= ALERT_THRESHOLD_DAYS) {
           expiringList.push({
             phone,
@@ -477,7 +563,6 @@
       }
 
       expiringList.sort((a, b) => a.daysLeft - b.daysLeft);
-
       let html = `<h2>⚠️ Avisos de Vencimiento (Lapso de 90 días)</h2>`;
       expiringList.forEach(item => {
         const isUrgent = item.daysLeft <= 4;
@@ -486,7 +571,7 @@
           <div class="alert-item ${isUrgent ? 'urgent' : ''}">
             <div class="alert-info">
               <strong>${item.name} (${item.phone})</strong> — Lleva ${item.count}/6 servicios
-              <span>⏳ Su viaje del ${item.requestedDate}: ${dayText}</span>
+              <span>⏳ Viaje del ${item.requestedDate}: ${dayText}</span>
             </div>
             <button class="btn btn-warn btn-sm" onclick="sendWhatsApp('${item.phone}', 'reminder')">🔔 Recordar</button>
           </div>
@@ -506,44 +591,56 @@
 
       if (mode === 'reminder' && oldestStats) {
         if (count >= 6) {
-          return `¡Hola! Te saludamos de *Uber Macías* 🚖.\n\nTe recordamos que ya tienes tus *6 de 6 servicios completos* y tu *7.º beneficio* está listo para usarse (viaje/mandado local *GRATIS* en Villa Juárez o *20% de descuento* a Culiacán, Costa Rica o Navolato).\n\n⏳ *Aviso importante:* Tu primer servicio acumulado vence el *${oldestStats.expiresDate}* (en ${oldestStats.daysLeft} días). ¡Aprovecha y canjéalo antes de esa fecha de 6:00 AM a 6:00 PM!`;
+          return `¡Hola! Te saludamos de *Uber Macías* 🚖.\n\nTe recordamos que ya tienes tus *6 de 6 servicios completos* y tu *7.º servicio de regalo* está listo para usarse (viaje o mandado local *GRATIS* en Villa Juárez o *20% de descuento* a Culiacán, Costa Rica o Navolato).\n\n⏳ *Aviso:* Tu primer servicio acumulado vence el *${oldestStats.expiresDate}* (en ${oldestStats.daysLeft} días). ¡Canjéalo antes de esa fecha en horario de *6:00 AM a 6:00 PM*!`;
         }
-        return `¡Hola! Te saludamos de *Uber Macías* 🚖.\n\nTe recordamos que llevas *${count} de 6 servicios* acumulados (te faltan solo *${remaining}* para ganar tu *7.º servicio GRATIS* local o *20% de descuento* a Culiacán, Costa Rica o Navolato).\n\n⏳ *Aviso:* Tu servicio del *${oldestStats.requestedDate}* cumple sus 90 días el próximo *${oldestStats.expiresDate}* (en ${oldestStats.daysLeft} días). ¡Agenda tu próximo viaje o mandado antes de que venza para que no pierdas tu avance!`;
+        return `¡Hola! Te saludamos de *Uber Macías* 🚖.\n\nTe recordamos que llevas *${count} de 6 servicios* acumulados (te faltan solo *${remaining}* para ganar tu *7.º servicio GRATIS* local o *20% de descuento* a Culiacán, Costa Rica o Navolato).\n\n⏳ *Aviso:* Tu servicio del *${oldestStats.requestedDate}* cumple sus 90 días el *${oldestStats.expiresDate}* (en ${oldestStats.daysLeft} días). ¡Agenda tu próximo viaje o mandado a cualquier hora antes de que venza para no perder tu avance!`;
       }
 
       const thanksHeader = `Gracias por su preferencia con *Uber Macías*.\n\nAgradecemos mucho su confianza; si desea compartirnos algún comentario o sugerencia sobre su traslado, lo leemos con gusto. ¡Que tenga excelente día y seguimos a la orden!`;
 
       if (count >= 6) {
-        return `${thanksHeader}\n\n🎉 *¡FELICIDADES! Ya acumulaste 6 de 6 servicios* en un lapso de 90 días y desbloqueaste tu *7.º beneficio*:\n\n🎁 *Opción 1:* 1 viaje o mandado local *GRATIS* en Villa Juárez.\n🎁 *Opción 2:* *20% de descuento* en 1 viaje a Culiacán, Costa Rica o Navolato.\n\n⏰ *Válido de 6:00 AM a 6:00 PM* (vigencia de 90 días desde tu primer servicio acumulado). ¡Avísame cuando gustes usarlo!`;
+        return `${thanksHeader}\n\n🎉 *¡FELICIDADES! Ya acumulaste 6 de 6 servicios* en un lapso de 90 días y desbloqueaste tu *7.º servicio de regalo*:\n\n🎁 *Opción 1:* 1 viaje o mandado local *GRATIS* en Villa Juárez.\n🎁 *Opción 2:* *20% de descuento* en 1 viaje a Culiacán, Costa Rica o Navolato.\n\n⏰ *Canje válido únicamente de 6:00 AM a 6:00 PM* (vigencia de 90 días desde tu primer servicio acumulado). ¡Avísame cuando gustes usarlo!`;
       }
 
-      return `${thanksHeader}\n\n🚖 *Programa Cliente Frecuente:* Llevas *${count} de 6 servicios* acumulados en un lapso de 90 días (te faltan solo *${remaining}*).\n\nRecuerda que al juntar 6 viajes o mandados directos con un servidor, en tu *7.º servicio* eliges:\n✅ *Viaje o mandado local GRATIS* en Villa Juárez.\n✅ *20% de descuento* en viaje a Culiacán, Costa Rica o Navolato.\n*(Aplican términos y condiciones, horario de 6:00 AM a 6:00 PM)*.`;
+      return `${thanksHeader}\n\n🚖 *Programa Cliente Frecuente:* Llevas *${count} de 6 servicios* acumulados en un lapso de 90 días (te faltan solo *${remaining}*).\n\nRecuerda que todos tus viajes y mandados directos conmigo a *cualquier hora* suman, y en tu *7.º servicio* eliges:\n✅ *1 viaje o mandado local GRATIS* en Villa Juárez.\n✅ *20% de descuento* en viaje a Culiacán, Costa Rica o Navolato.\n⏰ *Canje de recompensa válido de 6:00 AM a 6:00 PM* *(aplican términos y condiciones)*.`;
     }
 
     function sendWhatsApp(phone, mode = 'progress') {
+      // Quitar marca de pendiente al abrir WhatsApp
+      if (clients[phone] && clients[phone].pendingMsg) {
+        clients[phone].pendingMsg = false;
+        saveLocalAndQueueSync();
+        renderPendingMessages();
+        renderClients();
+      }
+
       const text = encodeURIComponent(buildWhatsAppMessage(phone, mode));
       const isAndroid = /Android/i.test(navigator.userAgent);
 
       if (isAndroid) {
-        window.location.href = `intent://send?phone=52${phone}&text=${text}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end`;
+        window.location.href = `intent://send?phone=52${phone}&text=${text}#Intent;scheme=whatsapp;package=com.whatsapp;end`;
       } else {
         window.open(`https://wa.me/52${phone}?text=${text}`, '_blank');
       }
     }
 
-    async function redeemPrize(phone) {
-      if (!confirm('¿Confirmas que el cliente ya canjeó su 7.º servicio (Local Gratis o 20% Foráneo) y deseas reiniciar su contador a 0/6?')) return;
+    function redeemPrize(phone) {
+      if (!confirm('¿Confirmas que el cliente ya canjeó su 7.º servicio (de 6:00 AM a 6:00 PM) y deseas reiniciar su contador a 0/6?')) return;
       clients[phone].trips = [];
       clients[phone].redeemedCount = (clients[phone].redeemedCount || 0) + 1;
-      await saveData();
+      clients[phone].pendingMsg = false;
+      saveLocalAndQueueSync();
+      renderPendingMessages();
       renderAlerts();
       renderClients();
     }
 
-    async function removeLastTrip(phone) {
+    function removeLastTrip(phone) {
       if (!confirm('¿Eliminar el último servicio registrado de este cliente?')) return;
       clients[phone].trips.pop();
-      await saveData();
+      clients[phone].pendingMsg = false;
+      saveLocalAndQueueSync();
+      renderPendingMessages();
       renderAlerts();
       renderClients();
     }
@@ -558,6 +655,7 @@
         .filter(([phone, data]) => {
           const matchesQuery = phone.includes(query) || data.name.toLowerCase().includes(query);
           if (!matchesQuery) return false;
+          if (currentFilter === 'msg') return Boolean(data.pendingMsg);
           if (currentFilter === 'expiring') {
             if (data.trips.length === 0) return false;
             const oldestTs = Math.min(...data.trips.map(t => t.ts));
@@ -588,7 +686,6 @@
         }
         dotsHtml += `<div class="dot ${isReady ? 'prize' : ''}"></div>`;
 
-        // Tabla de fechas y vencimientos de cada viaje de este número
         let tripsHtml = '';
         if (sortedTrips.length > 0) {
           tripsHtml = '<div class="trip-table">';
@@ -622,6 +719,7 @@
             <div>
               <strong>${c.name}</strong><br/>
               <small style="color:var(--muted)">📱 ${phone} • Canjes previos: ${c.redeemedCount || 0}</small>
+              ${c.pendingMsg ? '<br/><span class="badge msg-pending">📩 Mensaje pendiente de enviar</span>' : ''}
             </div>
             <span class="badge ${isReady ? 'gold' : ''}">${isReady ? '🎁 ¡PREMIO LISTO!' : `${count} / 6 servicios`}</span>
           </div>
@@ -637,6 +735,13 @@
         container.appendChild(div);
       });
     }
+
+    // Disparar sincronización automática en cuanto el teléfono recupere Wi-Fi o datos
+    window.addEventListener('online', () => {
+      updateSyncBanner();
+      if (hasPendingCloudSync) syncToCloud();
+    });
+    window.addEventListener('offline', () => updateSyncBanner());
 
     loadData();
   </script>
