@@ -257,7 +257,7 @@
       <option value="Mandado Local">Mandado Local</option>
       <option value="Viaje Foráneo">Viaje Foráneo</option>
     </select>
-    <button class="btn btn-primary" onclick="registerService(true)">➕ Registrar y Abrir WhatsApp</button>
+    <button class="btn btn-primary" onclick="registerService(true)">➕ Registrar y Abrir WhatsApp Business</button>
     <button class="btn btn-secondary" onclick="registerService(false)">💾 Solo Guardar (Enviar mensaje después)</button>
   </div>
 
@@ -273,7 +273,6 @@
   </div>
 
   <script>
-    // Registro del Service Worker compatible con cualquier ruta en GitHub Pages
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(reg => {
@@ -376,7 +375,6 @@
       }
     }
 
-    // Guarda SIEMPRE primero en localStorage y luego intenta subir a Firebase sin bloquear
     function saveLocalAndQueueSync() {
       localStorage.setItem('um_loyalty_clients', JSON.stringify(clients));
       if (firebaseBaseUrl) {
@@ -416,13 +414,11 @@
         }
       } catch (e) {
         clearTimeout(timeoutId);
-        // Si solo tienes datos para WhatsApp y no internet general, falla sin trabar la app
         updateSyncBanner();
       }
     }
 
     async function loadData() {
-      // 1. Cargar inmediatamente desde memoria local (cero espera)
       clients = JSON.parse(localStorage.getItem('um_loyalty_clients') || '{}');
       Object.keys(clients).forEach(phone => { clients[phone] = pruneExpired(clients[phone]); });
       localStorage.setItem('um_loyalty_clients', JSON.stringify(clients));
@@ -432,7 +428,6 @@
       renderClients();
       updateSyncBanner();
 
-      // 2. Si hay cambios pendientes, subirlos; si no, bajar respaldo de Firebase solo si hay internet real
       if (firebaseBaseUrl && navigator.onLine) {
         if (hasPendingCloudSync) {
           await syncToCloud();
@@ -491,7 +486,6 @@
 
       const now = Date.now();
       clients[phone].trips.push({ ts: now, date: formatDate(now), type });
-      // Marcar mensaje como pendiente hasta que se abra WhatsApp
       clients[phone].pendingMsg = !openWhatsAppNow;
 
       saveLocalAndQueueSync();
@@ -606,7 +600,6 @@
     }
 
     function sendWhatsApp(phone, mode = 'progress') {
-      // Quitar marca de pendiente al abrir WhatsApp
       if (clients[phone] && clients[phone].pendingMsg) {
         clients[phone].pendingMsg = false;
         saveLocalAndQueueSync();
@@ -618,7 +611,7 @@
       const isAndroid = /Android/i.test(navigator.userAgent);
 
       if (isAndroid) {
-        window.location.href = `intent://send?phone=52${phone}&text=${text}#Intent;scheme=whatsapp;package=com.whatsapp;end`;
+        window.location.href = `intent://send?phone=52${phone}&text=${text}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end`;
       } else {
         window.open(`https://wa.me/52${phone}?text=${text}`, '_blank');
       }
@@ -736,7 +729,6 @@
       });
     }
 
-    // Disparar sincronización automática en cuanto el teléfono recupere Wi-Fi o datos
     window.addEventListener('online', () => {
       updateSyncBanner();
       if (hasPendingCloudSync) syncToCloud();
